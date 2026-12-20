@@ -68,7 +68,36 @@ button:active{transform:scale(.98)}
 }
 @media(max-width:380px){#check{flex-wrap:wrap}#check input,#check button{flex:1 0 100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><canvas id="rain" aria-hidden="true"></canvas>
+
+/* Lightweight ambient background and scan */
+body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radial-gradient(ellipse at 94% 30%,#071e2c,transparent 50%),#010610;background-attachment:fixed}
+#mon time,#stability,.metric{font-variant-numeric:tabular-nums}
+#mon .metric .bar div{transition:width .68s ease}
+#mon .graph svg{overflow:hidden}
+#mon .graph svg path:last-child{filter:drop-shadow(0 1px 2px #27ddfe66)}
+#mon>small.sim{display:inline-block;margin-left:8px;color:#8bd8e9;font:600 10px var(--ch);letter-spacing:.4px}
+#mon>small.sim:before{display:none}
+#mon .feed div{animation-timing-function:linear}
+#mon .feed span{margin-left:auto}
+#out{position:relative}
+#out.scanning{overflow:hidden;max-height:68vh}
+#out.scanning>div:not(.scan-layer){visibility:hidden;animation-play-state:paused}
+#out.scanning .bar div{animation-play-state:paused}
+#out .scan-layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:10px;pointer-events:none}
+.scan-layer strong{font:700 clamp(21px,4vw,31px) var(--ch);letter-spacing:2px}
+.scan-layer small{font:700 12px var(--ch);color:#65e8ff;letter-spacing:1.2px}
+.scanner{position:relative;display:grid;place-items:center;width:min(144px,26vh);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#042034 0 21%,#154460 22% 23%);box-shadow:0 0 36px #04caf627,inset 0 0 0 1px #39cee0}
+.scanner:before{content:"";position:absolute;inset:0;border-radius:inherit;background:conic-gradient(transparent 66%,#17deff66 99%,#cafaff);animation:sweep 1.1s linear infinite}
+.scanner:after{content:"";width:10px;height:10px;border-radius:50%;background:#aff;box-shadow:0 0 18px cyan}
+.scan-track{width:min(300px,80%);height:5px;border-radius:6px;background:#143249;overflow:hidden}
+.scan-track:after{content:"";display:block;height:100%;background:linear-gradient(90deg,#3478ff,#3fffea);transform-origin:left;animation:advance var(--duration) cubic-bezier(.24,.53,.38,.95) both}
+#out.ready>div{animation:reveal .3s ease-out both}
+@keyframes reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes advance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@media(max-height:500px){#out .scan-layer{gap:6px}.scanner{width:19vh}}
+@media(prefers-reduced-motion:reduce){#out.ready>div,.scanner:before,.scan-track:after{animation:none!important}}
+</style>
 <header><div><a href="#" style="color:white;text-decoration:none"><b>CỔNG <span>LIÊN KẾT</span></b></a><input type=search id=search placeholder="Tìm tên cổng..."><small>18+</small></div></header>
 <main><div id=home><section class=hero><div><small>CỔNG VIP : LIÊN KẾT TRUY CẬP AN TOÀN</small><h1>CHECK<br><span>CỔNG</span></h1><form id=check><input id=query required placeholder="Nhập tên cổng cần check..."><button class=primary>Check cổng</button></form><div id=stats class=stats></div></div><div class="monitor" id="mon"></div></section><nav id=chips></nav><div id=list></div></div>
 <footer> Các liên kết trên trang là liên kết giới thiệu, dẫn tới trang của bên thứ ba. Chỉ dành cho người từ 18 tuổi. Chơi có trách nhiệm.</footer></main>
@@ -108,35 +137,70 @@ const meter=i=>'<div class="tile"><b>'+r[i+1]+'</b><small>'+r[i]+'</small>'+bar(
 return `<div><div class="head"><small>HỆ THỐNG ĐÁNH GIÁ</small><h2>CHECK CỔNG</h2></div><div class="tiles" style="grid-template-columns:1.2fr 1fr 1fr">${tile(3,r[4])}${tile(5,r[6])}${tile(7,'<span style="color:var(--tone)">'+r[8]+'</span>')}</div><div class="tiles">${[9,11].map(i=>tile(i,'<strong>'+r[i+1]+'</strong>')).join('')}</div><div class="tiles">${meter(13)}${meter(15)}</div><div class="note"><b>${r[17]}</b>${r.slice(18,21).map(s=>'<p>'+esc(s).replace(/^([^:]+:)/,'<strong style="font-size:inherit">$1</strong>')+'</p>').join('')}</div></div>
 <div class="analysis"><div class="analysis-head"><small>BIỂU ĐỒ PHÂN TÍCH</small><b class="gate-name">${esc(x.n)}</b></div><div class="pair"><div class="graph"><div class="ring" style="--score:${parseFloat(r[10])}%"><strong>${r[10]}</strong><small>AN TOÀN</small></div></div><div class="graph">${radar(p)}</div></div><div class="graph" style="color:var(--tone)"><small>${r[30]}</small>${line(l,'trend')}<div style="display:flex;justify-content:space-between;font-size:11px;color:#89a7c2"><div>14 ngày trước</div><div>Hôm nay</div></div></div><div class="graph"><small>CHỈ SỐ CHI TIẾT</small>${[34,36,38].map(i=>metric(r[i],r[i+1])).join('')}</div></div>`
 }
+const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+let scanTimeout
+function stopScan(){clearTimeout(scanTimeout)}
 function show(x){
-const r=records[data.indexOf(x)][0]
-$('modal').style.setProperty('--tone',r[8]==='Cao'?'#4aefba':r[8]==='Thấp'?'#ff6178':'#efbc59')
-$('out').innerHTML=popup(x)
-$('modal').showModal();$('modal').scrollTop=0
+ stopScan()
+ const modal=$('modal'),out=$('out'),r=records[data.indexOf(x)][0]
+ const duration=quiet.matches?350:1800
+ modal.style.setProperty('--tone',r[8]==='Cao'?'#4aefba':r[8]==='Thấp'?'#ff6178':'#efbc59')
+ out.className='scanning'
+ out.style.setProperty('--duration',duration+'ms')
+ out.innerHTML=popup(x)+'<div class="scan-layer" role="status"><div class="scanner"></div><strong>'+esc(x.n)+'</strong><small>ĐANG KIỂM TRA DỮ LIỆU…</small><div class="scan-track"></div></div>'
+ modal.showModal()
+ modal.scrollTop=0
+ scanTimeout=setTimeout(()=>{
+   if(!modal.open)return
+   out.querySelector('.scan-layer')?.remove()
+   out.className='ready'
+   modal.scrollTop=0
+ },duration)
+}
+$('modal').addEventListener('close',()=>{if(!$('modal').open)stopScan()})
+const capScore=(name,n)=>name==='V79'?100:Math.min(70,Math.max(0,Number(n)))
+function nextPoint(previous){
+ const value=Math.min(999,Math.max(983,Math.round(previous*.8+993*.2)+Math.floor(Math.random()*7)-3))
+ return value===previous?value+(value>=994?-1:1):value
+}
+let samples=[993]
+while(samples.length<61)samples.push(nextPoint(samples.at(-1)))
+const trace=points=>points.map((v,i)=>(i?'L':'M')+(i*5)+' '+(92-(v-983)*4.8).toFixed(1)).join(' ')
+function animateMonitor(){
+ const panel=$('mon'),svg=panel.querySelector('svg')
+ const [area,stroke]=Array.from(svg.querySelectorAll('path')).slice(-2)
+ const bars=panel.querySelectorAll('.metric')
+ const paint=points=>{
+  const d=trace(points)
+  area.setAttribute('d',d+' L'+((points.length-1)*5)+' 108 L0 108 Z')
+  stroke.setAttribute('d',d)
+  $('stability').textContent=(points.at(-1)/10).toFixed(1)
+ }
+ paint(samples)
+ function update(){
+  if(document.hidden)return
+  samples.push(nextPoint(samples.at(-1)))
+  paint(samples)
+  samples.shift()
+  for(const el of [area,stroke]){
+   el.getAnimations().forEach(a=>a.cancel())
+   if(quiet.matches){paint(samples);break}
+   el.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'}],{duration:850,easing:'cubic-bezier(.2,.6,.25,1)',fill:'forwards'})
+  }
+  bars.forEach((b,i)=>{
+   if(!i)return
+   const n=capScore(b.firstElementChild.textContent,[100,48,62,62,62][i]+Math.floor(Math.random()*7)-3)
+   b.lastElementChild.textContent=n
+   b.querySelector('.bar div').style.width=n+'%'
+  })
+ }
+ setInterval(update,2000)
 }
 function monitor(){
-const feed=rows.map(([n,m,u,s])=>'<p><em>'+esc(n)+'</em>'+m+' '+u.replaceAll('%','')+' <span style="color:'+(s<45?'#ff647f':'#edbf60')+'">'+s+'</span></p>').join('')
-$('mon').innerHTML='<time id="clock"></time><small>GIÁM SÁT TRỰC TIẾP</small><div class="graph" style="color:#25dcf4"><b id="stability">99.3</b><small>ĐỘ ỔN ĐỊNH HỆ THỐNG</small>'+line('M8 43 Q49 72 101 45 T204 52 L223 49 L232 38 L237 40 L245 30 L250 42 L262 31 L270 32 L276 46 L286 48 L292 53','system')+'</div><div class="pair"><div class="graph"><small>SO SÁNH ĐIỂM AN TOÀN</small>'+[['V79',100],['E39',48],['8QBET',62],['BM88',62],['JW88',62]].map(([n,s])=>metric(n,s,s===100?'#23dcff':s<50?'#fb546b':'#ebba50')).join('')+'</div><div class="graph"><small>DỮ LIỆU CỔNG</small><div class="feed"><div>'+feed+feed+'</div></div></div></div>'
+const feed=rows.map(([n,m,u,s])=>[n,m,u,capScore(n,s)]).map(([n,m,u,s])=>'<p><em>'+esc(n)+'</em>'+m+' '+u.replaceAll('%','')+' <span style="color:'+(s<45?'#ff647f':'#edbf60')+'">'+s+'</span></p>').join('')
+$('mon').innerHTML='<time id="clock"></time><small>GIÁM SÁT TRỰC TIẾP</small><small class="sim">MÔ PHỎNG</small><div class="graph" style="color:#25dcf4"><b id="stability">99.3</b><small>ĐỘ ỔN ĐỊNH HỆ THỐNG</small>'+line(trace(samples),'system')+'</div><div class="pair"><div class="graph"><small>SO SÁNH ĐIỂM AN TOÀN</small>'+[['V79',100],['E39',48],['8QBET',62],['BM88',62],['JW88',62]].map(([n,s])=>metric(n,s,s===100?'#23dcff':s<50?'#fb546b':'#ebba50')).join('')+'</div><div class="graph"><small>DỮ LIỆU CỔNG</small><div class="feed"><div>'+feed+feed+'</div></div></div></div>'
 function tick(){$('clock').textContent=new Date().toTimeString().slice(0,8)}tick();setInterval(tick,1000)
-const canvas=$('rain'),ctx=canvas.getContext('2d');let drops
-function resize(){canvas.width=innerWidth;canvas.height=innerHeight;drops=Array.from({length:Math.ceil(innerWidth/19)},()=>Math.random()*innerHeight)}
-resize();window.addEventListener('resize',resize)
-let frame=0,last=0
-function draw(now){
- frame=requestAnimationFrame(draw)
- if(now-last<48)return
- last=now
- ctx.fillStyle='rgba(1,5,11,.095)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.font='13px monospace';drops.forEach((y,i)=>{if(Math.random()<.45)return;ctx.fillStyle='rgba(35,150,218,'+Math.random()*.42+')';ctx.fillText('0123456789ABCDEFアツマサ'[Math.floor(Math.random()*20)],19*i,y);drops[i]=y>innerHeight? -Math.random()*innerHeight:y+15})}
-const motion=matchMedia('(prefers-reduced-motion: reduce)')
-function syncRain(){
- cancelAnimationFrame(frame)
- if(!document.hidden&&!motion.matches&&!$('modal').open)frame=requestAnimationFrame(draw)
-}
-document.addEventListener('visibilitychange',syncRain)
-motion.addEventListener('change',syncRain)
-$('modal').addEventListener('close',syncRain)
-new MutationObserver(syncRain).observe($('modal'),{attributes:true,attributeFilter:['open']})
-syncRain()
+animateMonitor()
 }
 monitor()
 $('close').onclick=()=>$('modal').close()
