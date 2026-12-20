@@ -98,7 +98,7 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 @keyframes sweep{to{transform:rotate(360deg)}}
 @media(max-height:500px){#out .scan-layer{gap:6px}.scanner{width:19vh}}
 @media(prefers-reduced-motion:reduce){#out.ready>div,.scanner:before,.scan-track:after{animation:none!important}}
-</style>
+#mon .metric{grid-template-columns:38px minmax(0,1fr) 32px}#mon .metric div:last-child{text-align:right;font-variant-numeric:tabular-nums}</style>
 <header><div><a href="#" style="color:white;text-decoration:none"><b>CỔNG <span>LIÊN KẾT</span></b></a></div></header>
 <main><div id=home><section class=hero><div><small>CHECK TRUY CẬP AN TOÀN</small><h1>CHECK<br><span>CỔNG</span></h1><form id=check><input id=query required placeholder="Nhập tên cổng cần check..."><button class=primary>Check cổng</button></form><div id=stats class=stats></div></div><div class="monitor" id="mon"></div></section><nav id=chips></nav><div id=list></div></div>
 <footer> Các liên kết trên trang là liên kết giới thiệu, dẫn tới trang của bên thứ ba. Chỉ dành cho người từ 18 tuổi. Chơi có trách nhiệm.</footer></main>
@@ -202,7 +202,13 @@ function animateMonitor(){
    el.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'}],{duration:850,easing:'cubic-bezier(.2,.6,.25,1)',fill:'forwards'})
   }
   bars.forEach((b,i)=>{
-   if(!i)return
+   if(!i){
+    const prev=Math.round(Number(b.lastElementChild.textContent)*10)
+    const next=(990+(prev-990+1+Math.floor(Math.random()*10))%11)/10
+    b.lastElementChild.textContent=String(next)
+    b.querySelector(".bar div").style.width=next+"%"
+    return
+   }
    const n=capScore(b.firstElementChild.textContent,[99,48,62,62,62][i]+Math.floor(Math.random()*7)-3)
    b.lastElementChild.textContent=n
    b.querySelector('.bar div').style.width=n+'%'
