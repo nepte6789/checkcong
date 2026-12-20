@@ -72,7 +72,7 @@ button:active{transform:scale(.98)}
 /* Lightweight ambient background and scan */
 body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radial-gradient(ellipse at 94% 30%,#071e2c,transparent 50%),#010610;background-attachment:fixed}
 #mon time,#stability,.metric{font-variant-numeric:tabular-nums}
-#mon .metric .bar div{transition:width .68s ease}
+#mon .metric .bar div{transition:width 1.45s ease-in-out,background-color .5s ease}
 #mon .graph svg{overflow:hidden}
 #mon .graph svg path:last-child{filter:drop-shadow(0 1px 2px color-mix(in srgb,currentColor 36%,transparent))}
 #mon>small.sim{display:inline-block;margin-left:8px;color:#8bd8e9;font:600 10px var(--ch);letter-spacing:.4px}
@@ -110,8 +110,8 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 .ring small{font-size:clamp(9px,1vw,11px);letter-spacing:.08em;white-space:nowrap}
 
 #out .missing{grid-column:1/-1;padding:22px 10px 4px;text-align:center;color:#e1f6ff;font:600 17px/1.6 var(--ch);text-wrap:balance}
-#mon .feed{height:130px;mask-image:none}
-#gate-feed{animation:none;font-variant-numeric:tabular-nums}
+#mon .feed{height:130px;mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 8px),transparent)}
+#gate-feed{will-change:transform;animation:none;font-variant-numeric:tabular-nums}
 #gate-feed p{display:grid;grid-template-columns:minmax(0,1fr) 48px 32px 20px;height:26px;gap:4px;text-align:right}
 #gate-feed em{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;max-width:100%;margin:0}
 #gate-feed .ms{color:#bfd5ed}
@@ -226,11 +226,38 @@ function feedRow(){
  const score=randomInt(1,80)
  return `<p style="--ink:${scoreColor(score)}"><em title="${esc(name)}">${esc(name)}</em><span class="ms">${ms}ms</span><span class="uptime" style="color:${scoreColor(quality)}">${quality.toFixed(1)}</span><span class="point">${score}</span></p>`
 }
-function advanceFeed(){
- const feed=$('gate-feed')
- feed.insertAdjacentHTML('afterbegin',feedRow())
- feed.lastElementChild.remove()
- if(!quiet.matches)feed.animate([{transform:'translateY(-26px)'},{transform:'translateY(0)'}],{duration:500,easing:'cubic-bezier(.22,.68,.3,1)'})
+// Small bounded steps avoid sudden jumps and wrap-around at the limits.
+function nextComparison(previous,isV79){
+ const unit=isV79?10:1,lo=isV79?990:30,hi=isV79?1000:70
+ const current=Math.round(previous*unit)
+ const step=isV79||Math.random()<0.85?1:2
+ const direction=current<=lo?1:current>=hi?-1:Math.random()<0.5?-1:1
+ return Math.max(lo,Math.min(hi,current+direction*step))/unit
+}
+function startFeed(){
+ const feed=$('gate-feed'),modal=$('modal')
+ const height=26,msPerRow=4000
+ let offset=0,previous=null,frame
+ function roll(now){
+  if(previous!==null)offset+=Math.min(64,now-previous)*height/msPerRow
+  previous=now
+  if(offset>=height){
+   offset-=height
+   feed.firstElementChild.remove()
+   feed.insertAdjacentHTML('beforeend',feedRow())
+  }
+  feed.style.transform='translate3d(0,'+(-offset)+'px,0)'
+  frame=requestAnimationFrame(roll)
+ }
+ function sync(){
+  cancelAnimationFrame(frame)
+  previous=null
+  if(!document.hidden&&!quiet.matches&&!modal.open)frame=requestAnimationFrame(roll)
+ }
+ document.addEventListener('visibilitychange',sync)
+ quiet.addEventListener('change',sync)
+ new MutationObserver(sync).observe(modal,{attributes:true,attributeFilter:['open']})
+ sync()
 }
 function nextPoint(previous){
  const value=Math.min(999,Math.max(983,Math.round(previous*.8+993*.2)+Math.floor(Math.random()*7)-3))
@@ -262,16 +289,9 @@ function animateMonitor(){
    if(quiet.matches){paint(samples);break}
    el.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'}],{duration:850,easing:'cubic-bezier(.2,.6,.25,1)',fill:'forwards'})
   }
-  advanceFeed()
   bars.forEach((b,i)=>{
-   if(!i){
-    const prev=Math.round(Number(b.lastElementChild.textContent)*10)
-    const next=(990+(prev-990+1+Math.floor(Math.random()*10))%11)/10
-    setMetric(b,next)
-    return
-   }
-   const prev=Number(b.lastElementChild.textContent)
-   setMetric(b,30+(prev-30+randomInt(1,40))%41)
+   const previous=Number(b.lastElementChild.textContent)
+   setMetric(b,nextComparison(previous,i===0))
   })
  }
  setInterval(update,2000)
@@ -281,6 +301,7 @@ const feed=Array.from({length:6},feedRow).join('')
 $('mon').innerHTML='<time id="clock"></time><small>GIÁM SÁT TRỰC TIẾP</small><small class="sim">MÔ PHỎNG</small><div class="graph" style="color:inherit"><b id="stability">99.3</b><small>ĐỘ ỔN ĐỊNH HỆ THỐNG</small>'+line(trace(samples),'system')+'</div><div class="pair"><div class="graph"><small>SO SÁNH ĐIỂM AN TOÀN</small>'+['V79','E39','8QBET','BM88','JW88'].map((n,i)=>metric(n,i?randomInt(30,70):99)).join('')+'</div><div class="graph"><small>DỮ LIỆU CỔNG</small><div class="feed"><div id="gate-feed">'+feed+'</div></div></div></div>'
 function tick(){$('clock').textContent=new Date().toTimeString().slice(0,8)}tick();setInterval(tick,1000)
 animateMonitor()
+startFeed()
 }
 monitor()
 $('close').onclick=()=>$('modal').close()
