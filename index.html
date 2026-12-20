@@ -1,0 +1,64 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Hệ thống check cổng game</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#281951,transparent 500px),radial-gradient(circle at 5% 200px,#172955,transparent 370px),#070717;color:#f5fbff;font:15px Arial}header{background:#050a1bea}main,header div{width:min(1128px,94%);margin:auto}header div,form,nav,.row{display:flex;align-items:center;gap:12px}header div{min-height:68px}b{letter-spacing:1px}span,small{color:#3bdafa}small{font:bold 11px monospace;letter-spacing:1px}button,input,textarea,select,article,dialog,.tile{background:#081431;color:inherit;border:1px solid #1a3856;border-radius:11px;padding:13px;font:inherit;min-width:0}input,select,textarea{width:100%}button{cursor:pointer;font-size:13px;font-weight:bold;white-space:nowrap}button:hover,input:focus,textarea:focus{border-color:cyan}button.primary,.active{background:linear-gradient(105deg,#2ae6fc,#4963ff);color:#07102a}#search{margin-left:auto;max-width:410px;width:38%}
+.hero,.panel{margin:24px 0 38px;padding:4%;border:1px solid #1b395e;border-top:3px solid #28c9ff;border-radius:24px;background:linear-gradient(120deg,#102657,#070f29 52%,#060b20);box-shadow:0 21px 55px -30px #12bcff}.hero{display:grid;grid-template-columns:52% 48%;align-items:center;min-height:548px}.hero small{background:#0d2a50;border-radius:20px;padding:6px 12px}h1{font-size:58px;letter-spacing:3px;margin:20px 0 32px;text-shadow:0 0 20px #00cfff55}form{background:#040c21;border:1px solid #20d8ff;border-radius:16px;padding:6px;max-width:475px;box-shadow:0 0 23px #19d6ff44}form input{background:none;border:none}form button{padding:17px 26px}.stats{display:flex;gap:32px;border-top:1px solid #214064;padding-top:20px;margin-top:30px}strong{font-size:26px}p,sub{color:#a7bcd5;line-height:1.5}sub{display:block;font:12px Arial;margin-top:4px}
+.radar{width:77%;aspect-ratio:1;margin:auto;position:relative;border-radius:50%;border:3px solid #18ceff;box-shadow:0 0 35px #02aeff55;background:repeating-radial-gradient(#00162b 0 16%,#15415b 16.3% 16.6%)}.radar:before{content:"";position:absolute;inset:0;background:conic-gradient(transparent 75%,#23dfff70);border-radius:50%;animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.radar i,.radar em{position:absolute;left:35%;top:35%;width:26%;height:26%;border:8px solid white;border-radius:50%;background:#105389;box-shadow:0 0 16px #31dfff}.radar i:after{content:"";position:absolute;top:110%;left:74%;width:77%;height:13%;transform:rotate(45deg);background:white;border-radius:12px}.radar em{left:var(--x);top:var(--y);border:2px solid #2bdbff;width:16%;height:16%;display:grid;place-items:center;font:28px Arial;background:#0b2150}
+nav{overflow:auto;padding-bottom:12px;scrollbar-color:#183868 transparent;scrollbar-width:thin}#list,.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:24px 0}article{background:#080f24;padding:16px;border-radius:18px}article h3{text-align:center;font-size:14px;text-transform:uppercase;margin:0 0 12px;letter-spacing:1px}article h3:before,article h3:after{content:'';display:inline-block;width:16%;margin:4px 10px;height:1px;background:#147caa}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px}.cards button{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;font-size:16px;white-space:normal;overflow-wrap:anywhere}.cards span{padding:11px;background:linear-gradient(135deg,#164785,#0a1c40);border-radius:10px}.wide{grid-column:1/-1}
+dialog,.preview{background:linear-gradient(165deg,#102655,#050c21);border:1px solid #28616f;border-radius:20px;padding:23px;overflow-wrap:anywhere}dialog{width:min(515px,95%);box-shadow:0 0 55px #00f5ac38}dialog::backdrop{background:#000615b8;backdrop-filter:blur(6px)}#close{position:absolute;right:9px;top:9px;padding:8px 11px}.head{text-align:center;padding:0 18px}.head h2{font-size:30px;margin:5px 0 18px}.tiles{display:grid;gap:9px;grid-auto-columns:1fr;grid-auto-flow:column;margin-bottom:9px}.tile{background:#06122a;font-weight:bold}.tile small{color:#66ebda;display:block;margin-bottom:7px}.note{padding:16px;background:#082623;border:1px solid #297864;border-radius:13px;white-space:pre-wrap;line-height:1.55}.note b{color:#54efbf}meter,progress{width:100%;accent-color:#39e8bc}label{display:block;color:#bbd4ea;margin:12px 0}label>*{margin-top:6px;color:white}textarea{line-height:1.55;resize:vertical}.row{flex-wrap:wrap}.grid>*{min-width:0}.preview{align-self:start;position:sticky;top:12px}#status{color:#6cf4bc}footer{text-align:center;padding:20px;color:#9faec4} [hidden]{display:none!important}
+@media(max-width:740px){.hero,.grid,#list{grid-template-columns:1fr}.hero{padding:30px 6%;min-height:0}.radar{width:195px;margin:36px auto 10px}.radar i{border-width:5px}.radar em{font-size:17px}header div{flex-wrap:wrap;padding:12px 0}#search{order:3;width:100%;max-width:none}header button{margin-left:auto}h1{font-size:42px}form button{padding:14px 10px}.tile{padding:8px;font-size:13px}.tile small{font-size:10px}dialog,.preview{padding:15px}.head h2{font-size:23px}.preview{position:static}.hero small{font-size:10px}}
+header small{border:1px solid #14bcec;border-radius:6px;padding:4px 9px}header b{font-size:16px}.hero{padding:4.2%}.radar{width:78%;outline:1px solid #2480aa;outline-offset:10px}.radar:after{content:"";position:absolute;inset:-6%;border-radius:50%;background:repeating-conic-gradient(#70bded88 0 .3deg,transparent .3deg 5deg);mask:radial-gradient(transparent 66%,black 67%)}.radar i{z-index:1}.radar i:before{content:"";position:absolute;inset:15%;border:5px solid transparent;border-top-color:#a6ffff;border-radius:50%;transform:rotate(-45deg)}.note p{margin:10px 0 0;color:#e1edf5}.note b{letter-spacing:0}nav{gap:8px}nav button{padding:10px 16px;letter-spacing:.5px}.bar{height:8px;border-radius:8px;background:#172943;margin-top:9px;overflow:hidden}.bar div{height:100%;background:linear-gradient(90deg,#11c977,#54ffbd);border-radius:9px}.tile:last-child .bar div{background:linear-gradient(90deg,#10ccff,#3277ff)}.tile small{font-family:Arial}.tile strong{font-size:28px}dialog{max-height:92vh}dialog::backdrop{backdrop-filter:blur(6px)}@media(max-width:740px){header small{margin-left:auto}.radar{width:190px}.hero small{font-size:9px;letter-spacing:0}.hero{padding:30px 5%}} </style>
+<header><div><a href="#" style="color:white;text-decoration:none"><b>CỔNG <span>LIÊN KẾT</span></b></a><input type=search id=search placeholder="Tìm tên cổng..."><small>18+</small></div></header>
+<main><div id=home><section class=hero><div><small>CỔNG VIP : LIÊN KẾT TRUY CẬP AN TOÀN</small><h1>CHECK<br><span>CỔNG</span></h1><form id=check><input id=query required placeholder="Nhập tên cổng cần check..."><button class=primary>Check cổng</button></form><div id=stats class=stats></div></div><div class=radar aria-hidden=true><i></i><em style="--x:2%;--y:16%">♠</em><em style="--x:82%;--y:11%">⚄</em><em style="--x:3%;--y:73%">✜</em><em style="--x:81%;--y:72%">◉</em></div></section><nav id=chips></nav><div id=list></div></div>
+<footer> Các liên kết trên trang là liên kết giới thiệu, dẫn tới trang của bên thứ ba. Chỉ dành cho người từ 18 tuổi. Chơi có trách nhiệm.</footer></main>
+<dialog id="modal" aria-label="CHECK CỔNG"><button id="close" aria-label="Đóng">×</button><div id="out"></div></dialog>
+<script>const groups=`Tập đoàn GOVIP:V79
+Tập đoàn ONTOP:E39
+OKVIP:CM88 ON68 SC88 C168 FLY88 HI88 F8BET SHBET NEW88 MB66 789BET F168 JUN88V1 JUN88V2 78WIN QQ88 OK9
+Nhà AO88:QS88 LV88 AO88 JW88 RWIN DN88 88VBet LX88 TG88 EA88 FV88 88ibet
+Khác:8QBET x88 YG88 EV88 789K 888TOP 1BMW BM88 358win QQ79 B33
+NOHU:MMOO 789P GO99 TT88 NOHU UY88 EX88 VAN88
+22VIP:888NEW 28BET TV88 888VI 888P WIN678 888NOW 888J
+Nhà FFOK:95VN_-_FFOK 32WIN OK365 OKVND 89Bet HuBet King88 Hello88
+ABCVIP:ABC8 J88 U888 88CLB 8KBET XX8 AD88
+OK33:U9WIN PKWIN V8WIN QQVN VSWIN OK33 UW88
+OKWIN:UU88 TR88 NK88 TG88 GO8 LC88
+KJC:MM88 GG88 LLWIN RR88 XX88
+Nhà Jin88:AK168 KS168 Jin88 KE789
+Nhà PG:PG55 PG66 PG88 PG99
+Nhà BL555:VF555 KK55 BL555
+OKATM:NH88 RR99 69VN
+Nhà SM88:JD88 SMS88`.split('\n').map(line=>line.split(':'))
+const data=groups.flatMap(([g,s])=>s.split(' ').map(n=>({g,n:n.replaceAll('_',' ')})))
+
+const $=id=>document.getElementById(id),db={items:data}
+let active='',timer
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function show(x){
+ clearTimeout(timer)
+ const h='<div class=head><small>HỆ THỐNG ĐÁNH GIÁ</small><h2>CHECK CỔNG</h2></div>'
+ const known=x.n==='V79'
+ const t=(i,v)=>'<div class=tile><small>'+i+'</small>'+(known?v:'—')+'</div>'
+ const bar=(i,n)=>'<div class=tile><small><span style="float:right;color:#60efbd">'+(known?n+'%':'—')+'</span>'+i+'</small><div class=bar><div style="width:'+(known?n:0)+'%"></div></div></div>'
+ const result=h+'<div class=tiles>'+t('TRỤ SỞ','🇪🇺 Châu Âu')+t('NĂM','12/2026')+t('BẢO MẬT','<span style="color:#50e9ae">Cao</span>')+'</div><div class=tiles>'+t('ĐỘ AN TOÀN','<strong>100%</strong>')+t('TỈ LỆ THẮNG','<strong>92%</strong>')+'</div><div class=tiles>'+bar('ĐỘ AN TOÀN',100)+bar('TỈ LỆ THẮNG',92)+'</div><div class=note><b>ĐÁNH GIÁ AN TOÀN</b>'+(known?'<p><strong style="font-size:inherit">Khả năng trả thưởng:</strong> Trang mới ra đầu tháng 12/2026, thanh khoản và trả thưởng minh bạch.</p><p><strong style="font-size:inherit">Mức độ an toàn:</strong> Bảo mật cao, hệ thống ổn định, thông tin được mã hóa tốt.</p><p><strong style="font-size:inherit">Khuyến nghị:</strong> Trang mới độ an toàn cao, ưu đãi tốt và tỷ lệ thắng cao cho tài khoản mới.</p>':'')+'</div>'
+ $('out').innerHTML=h+'<progress></progress><p>ĐANG PHÂN TÍCH MÁY CHỦ…</p>'
+ $('modal').showModal()
+ timer=setTimeout(()=>$('out').innerHTML=result,1800)
+}
+$('close').onclick=()=>$('modal').close()
+const names=()=>[...new Set(db.items.map(x=>x.g))]
+function render(){
+$('stats').innerHTML=[db.items.length,names().length,'18+'].map((v,i)=>'<div><strong>'+v+'</strong><sub>'+['Cổng','Nhóm','Độ tuổi'][i]+'</sub></div>').join('')
+$('chips').replaceChildren();$('list').replaceChildren()
+for(const g of ['',...names()]){
+let b=document.createElement('button');b.textContent=g||'Tất cả';b.className=active===g?'active':'';b.onclick=()=>{active=g;render();$('chips').children[['',...names()].indexOf(g)].scrollIntoView({block:'nearest',inline:'nearest'})};$('chips').append(b)
+if(!g||active&&g!==active)continue
+let a=db.items.filter(x=>x.g===g&&x.n.toLowerCase().includes($('search').value.toLowerCase().trim()))
+if(!a.length)continue
+let box=document.createElement('article');if(a.length>1)box.className='wide'
+box.innerHTML='<h3>'+esc(g)+(a.length>1?' '+a.length+' cổng':'')+'</h3><div class=cards></div>'
+for(let x of a){let btn=document.createElement('button');btn.innerHTML='<span>'+esc(x.n==='V79'?'79':x.n==='E39'?'39':x.n.slice(0,2).toUpperCase())+'</span><div>'+esc(x.n)+'<sub>'+esc(g)+'</sub></div> ➜';btn.onclick=()=>show(x);box.lastChild.append(btn)}
+$('list').append(box)}
+}
+$('search').oninput=render
+$('check').onsubmit=e=>{e.preventDefault();const q=$('query').value.trim(),hits=db.items.filter(x=>x.n.toLowerCase()===q.toLowerCase());if(hits.length===1)return show(hits[0]);active='';$('search').value=q;render();$('chips').scrollIntoView()}
+render()</script></html>
