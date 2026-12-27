@@ -129,7 +129,13 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 #v79-error{color:#ff9d9d;font-size:14px}
 #v79-error:empty{display:none}
 
-.head.suggestion .domain-info{color:#abc1d6;font:400 12px/1.4 "Segoe UI",system-ui,sans-serif;margin:-12px 0 14px}</style>
+.head.suggestion .domain-info{color:#abc1d6;font:400 12px/1.4 "Segoe UI",system-ui,sans-serif;margin:-12px 0 14px}.score-info{max-width:720px;margin:0 auto 18px;padding:18px 0;border-block:1px solid #1a3856;font-size:14px;color:#c2d5e8}
+.score-info b{font:700 14px var(--ch);letter-spacing:1px;color:#71defa}
+.score-info p{margin:6px 0 0;line-height:1.6}
+.score-caption,.source-caption{text-align:center;font:500 13px/1.5 "Segoe UI",system-ui,sans-serif;color:#b9cee3}
+.score-caption{margin:4px 0 6px}
+.source-caption{margin-top:4px}
+</style>
 <dialog id="v79-entry" aria-labelledby="v79-label">
 <h1 id="v79-label">NHẬP LINK V79</h1>
 <form id="v79-form" method="dialog">
@@ -140,7 +146,7 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 </dialog>
 <header><div><a href="#" style="color:white;text-decoration:none"><b>C@NG <span>LIÊN KẾT</span></b></a></div></header>
 <main><div id=home><section class=hero><div><small>CHECK TRUY CẬP AN TOÀN</small><h1>CHECK<br><span>C@NG</span></h1><form id=check><input id=query required placeholder="Nhập tên c@ng hoặc link..."><button class=primary>Check c@ng</button></form><div id=stats class=stats></div></div><div class="monitor" id="mon"></div></section><nav id=chips></nav><div id=list></div></div>
-<footer> Các liên kết trên trang là liên kết giới thiệu, dẫn tới trang của bên thứ ba. Chỉ dành cho người từ 18 tuổi. Chơi có trách nhiệm.</footer></main>
+<footer><section class="score-info"><b>DỮ LIỆU MÔ PHỎNG</b><p>Điểm an toàn và tỉ lệ nhã chỉ dùng để minh họa. Các chỉ số không xác nhận độ an toàn hay khả năng trả thưởng thực tế.</p></section>Các liên kết trên trang là liên kết giới thiệu, dẫn tới trang của bên thứ ba. Chỉ dành cho người từ 18 tuổi. Chơi có trách nhiệm.</footer></main>
 <dialog id="modal" aria-label="CHECK C@NG"><button id="close" aria-label="Đóng">×</button><div id="out"></div></dialog>
 <script>const groups=`Tập đoàn GOVIP:V79
 Tập đoàn ONTOP:E39
@@ -201,10 +207,6 @@ function checkSnapshot(x){
   const angle=i*2*Math.PI/5,dist=62*n/100
   points[i]=(100+Math.sin(angle)*dist)+','+(84-Math.cos(angle)*dist)
  }
- raw[17]='DỮ LIỆU MÔ PHỎNG'
- raw[18]='Điểm an toàn và tỉ lệ nhã chỉ dùng để minh họa.'
- raw[19]='Các chỉ số không xác nhận độ an toàn hay khả năng trả thưởng thực tế.'
- raw[20]=''
  return [raw,points.join(' '),source[2]]
 }
 function popup(x,snapshot=checkSnapshot(x)){
@@ -213,7 +215,7 @@ const r=raw.map(s=>String(s).replaceAll('%',''))
 const tile=(i,val)=>'<div class="tile"><small>'+r[i]+'</small>'+val+'</div>'
 const meter=i=>`<div class="tile score-tile" style="--ink:${scoreColor(r[i+1])}"><small>${r[i]}</small><strong>${r[i+1]}</strong>${bar(r[i+1])}</div>`
 const noteText=s=>esc(s).replace(/(\d+(?:\.\d+)?)%/g,(_,n)=>'<span style="color:'+scoreColor(n)+'">'+n+'</span>').replaceAll('%','')
-return `<div>${resultHeading(x)}<div class="tiles" style="grid-template-columns:1.2fr 1fr 1fr">${tile(3,r[4])}${tile(5,r[6])}${tile(7,'<span style="color:var(--tone)">'+r[8]+'</span>')}</div><div class="tiles scores">${meter(9)}${meter(11)}</div><div class="note"><b>${r[17]}</b>${raw.slice(18,21).filter(Boolean).map(s=>'<p>'+noteText(s).replace(/^([^:]+:)/,'<strong style="font-size:inherit">$1</strong>')+'</p>').join('')}</div></div>
+return `<div>${resultHeading(x)}<div class="tiles" style="grid-template-columns:1.2fr 1fr 1fr">${tile(3,r[4])}${tile(5,r[6])}${tile(7,'<span style="color:var(--tone)">'+r[8]+'</span>')}</div>${demoRanges[x.n]?'<div class="score-caption">Điểm mô phỏng</div>':''}<div class="tiles scores">${meter(9)}${meter(11)}</div><div class="note"><b>${r[17]}</b>${demoRanges[x.n]?'<div class="source-caption">Nhận xét từ trang gốc, chưa xác minh</div>':''}${raw.slice(18,21).filter(Boolean).map(s=>'<p>'+noteText(s).replace(/^([^:]+:)/,'<strong style="font-size:inherit">$1</strong>')+'</p>').join('')}</div></div>
 <div class="analysis"><div class="analysis-head"><small>BIỂU ĐỒ PHÂN TÍCH</small><b class="gate-name">${esc(x.n)}</b></div><div class="pair"><div class="graph"><div class="ring" style="--score:${parseFloat(r[23])}%;--ink:${scoreColor(r[23])}"><strong>${r[23]}</strong><small>TỔNG HỢP</small></div></div><div class="graph">${radar(p)}</div></div><div class="graph" style="color:var(--tone)"><small>${r[30]}</small>${line(l,'trend')}<div style="display:flex;justify-content:space-between;font-size:11px;color:#89a7c2"><div>14 ngày trước</div><div>Hôm nay</div></div></div><div class="graph"><small>CHỈ SỐ CHI TIẾT</small>${[34,36,38].map(i=>metric(r[i],r[i+1])).join('')}</div></div>`
 }
 const quiet=matchMedia('(prefers-reduced-motion: reduce)')
