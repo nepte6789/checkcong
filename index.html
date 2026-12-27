@@ -75,8 +75,8 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 #mon .metric .bar div{transition:width 1.45s ease-in-out,background-color .5s ease}
 #mon .graph svg{overflow:hidden}
 #mon .graph svg path:last-child{filter:drop-shadow(0 1px 2px color-mix(in srgb,currentColor 36%,transparent))}
-#mon>small.sim{display:inline-block;margin-left:8px;color:#8bd8e9;font:600 10px var(--ch);letter-spacing:.4px}
-#mon>small.sim:before{display:none}
+
+
 
 #mon .feed span{margin-left:auto}
 #out{position:relative}
@@ -132,8 +132,6 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 .score-info{max-width:720px;margin:0 auto 18px;padding:18px 0;border-block:1px solid #1a3856;font-size:14px;color:#c2d5e8}
 .score-info b{font:700 14px var(--ch);letter-spacing:1px;color:#71defa}
 .score-info p{margin:6px 0 0;line-height:1.6}
-.score-caption{text-align:center;font:500 13px/1.5 "Segoe UI",system-ui,sans-serif;color:#b9cee3}
-.score-caption{margin:4px 0 6px}
 </style>
 <dialog id="v79-entry" aria-labelledby="v79-label">
 <h1 id="v79-label">NHẬP LINK V79</h1>
@@ -214,7 +212,7 @@ const r=raw.map(s=>String(s).replaceAll('%',''))
 const tile=(i,val)=>'<div class="tile"><small>'+r[i]+'</small>'+val+'</div>'
 const meter=i=>`<div class="tile score-tile" style="--ink:${scoreColor(r[i+1])}"><small>${r[i]}</small><strong>${r[i+1]}</strong>${bar(r[i+1])}</div>`
 const noteText=s=>esc(s).replace(/(\d+(?:\.\d+)?)%/g,(_,n)=>'<span style="color:'+scoreColor(n)+'">'+n+'</span>').replaceAll('%','')
-return `<div>${resultHeading(x)}<div class="tiles" style="grid-template-columns:1.2fr 1fr 1fr">${tile(3,r[4])}${tile(5,r[6])}${tile(7,'<span style="color:var(--tone)">'+r[8]+'</span>')}</div>${demoRanges[x.n]?'<div class="score-caption">Điểm mô phỏng</div>':''}<div class="tiles scores">${meter(9)}${meter(11)}</div><div class="note"><b>${['V79','B33','E39'].includes(x.n)?'ĐÁNH GIÁ C@NG':r[17]}</b>${raw.slice(18,21).filter(Boolean).map(s=>'<p>'+noteText(s).replace(/^([^:]+:)/,'<strong style="font-size:inherit">$1</strong>')+'</p>').join('')}</div></div>
+return `<div>${resultHeading(x)}<div class="tiles" style="grid-template-columns:1.2fr 1fr 1fr">${tile(3,r[4])}${tile(5,r[6])}${tile(7,'<span style="color:var(--tone)">'+r[8]+'</span>')}</div><div class="tiles scores">${meter(9)}${meter(11)}</div><div class="note"><b>${['V79','B33','E39'].includes(x.n)?'ĐÁNH GIÁ C@NG':r[17]}</b>${raw.slice(18,21).filter(Boolean).map(s=>'<p>'+noteText(s).replace(/^([^:]+:)/,'<strong style="font-size:inherit">$1</strong>')+'</p>').join('')}</div></div>
 <div class="analysis"><div class="analysis-head"><small>BIỂU ĐỒ PHÂN TÍCH</small><b class="gate-name">${esc(x.n)}</b></div><div class="pair"><div class="graph"><div class="ring" style="--score:${parseFloat(r[23])}%;--ink:${scoreColor(r[23])}"><strong>${r[23]}</strong><small>TỔNG HỢP</small></div></div><div class="graph">${radar(p)}</div></div><div class="graph" style="color:var(--tone)"><small>${r[30]}</small>${line(l,'trend')}<div style="display:flex;justify-content:space-between;font-size:11px;color:#89a7c2"><div>14 ngày trước</div><div>Hôm nay</div></div></div><div class="graph"><small>CHỈ SỐ CHI TIẾT</small>${[34,36,38].map(i=>metric(r[i],r[i+1])).join('')}</div></div>`
 }
 const quiet=matchMedia('(prefers-reduced-motion: reduce)')
@@ -406,7 +404,7 @@ function animateMonitor(){
 }
 function monitor(){
 const feed=Array.from({length:6},feedRow).join('')
-$('mon').innerHTML='<time id="clock"></time><small>GIÁM SÁT TRỰC TIẾP</small><small class="sim">MÔ PHỎNG</small><div class="graph" style="color:inherit"><b id="stability">99.3</b><small>ĐỘ ỔN ĐỊNH HỆ THỐNG</small>'+line(trace(samples),'system')+'</div><div class="pair"><div class="graph"><small>SO SÁNH ĐIỂM AN TOÀN</small>'+['V79','E39','8QBET','BM88','JW88'].map((n,i)=>metric(n,i?randomInt(...comparisonRange(n)):99)).join('')+'</div><div class="graph"><small>DỮ LIỆU C@NG</small><div class="feed"><div id="gate-feed">'+feed+'</div></div></div></div>'
+$('mon').innerHTML='<time id="clock"></time><small>BẢNG THEO DÕI</small><div class="graph" style="color:inherit"><b id="stability">99.3</b><small>ĐỘ ỔN ĐỊNH HỆ THỐNG</small>'+line(trace(samples),'system')+'</div><div class="pair"><div class="graph"><small>SO SÁNH ĐIỂM AN TOÀN</small>'+['V79','E39','8QBET','BM88','JW88'].map((n,i)=>metric(n,i?randomInt(...comparisonRange(n)):99)).join('')+'</div><div class="graph"><small>DỮ LIỆU C@NG</small><div class="feed"><div id="gate-feed">'+feed+'</div></div></div></div>'
 function tick(){$('clock').textContent=new Date().toTimeString().slice(0,8)}tick();setInterval(tick,1000)
 startFeed()
 animateMonitor()
