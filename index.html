@@ -128,13 +128,12 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 #v79-entry button{font:700 16px var(--ch);padding:14px}
 #v79-error{color:#ff9d9d;font-size:14px}
 #v79-error:empty{display:none}
-#v79-form label{font:700 14px var(--ch);color:#65dfff;text-align:left;margin-bottom:-8px}
+
 </style>
 <dialog id="v79-entry" aria-labelledby="v79-label">
-<h1 id="v79-label">NHẬP LINK CHÍNH</h1>
+<h1 id="v79-label">NHẬP LINK V79</h1>
 <form id="v79-form" method="dialog">
-<label for="v79-input">Link V79</label><input id="v79-input" aria-describedby="v79-error" autocomplete="off" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="79v.site" required autofocus>
-<label for="b33-input">Link B33</label><input id="b33-input" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="v79-error" value="b33.com" placeholder="b33.com">
+<input id="v79-input" aria-labelledby="v79-label" aria-describedby="v79-error" autocomplete="off" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="79v.site" required autofocus>
 <div id="v79-error" role="alert"></div>
 <button type="submit" class="primary">Vào trang</button>
 </form>
@@ -200,7 +199,7 @@ return `<div>${resultHeading(x)}<div class="tiles" style="grid-template-columns:
 <div class="analysis"><div class="analysis-head"><small>BIỂU ĐỒ PHÂN TÍCH</small><b class="gate-name">${esc(x.n)}</b></div><div class="pair"><div class="graph"><div class="ring" style="--score:${parseFloat(r[23])}%;--ink:${scoreColor(r[23])}"><strong>${r[23]}</strong><small>TỔNG HỢP</small></div></div><div class="graph">${radar(p)}</div></div><div class="graph" style="color:var(--tone)"><small>${r[30]}</small>${line(l,'trend')}<div style="display:flex;justify-content:space-between;font-size:11px;color:#89a7c2"><div>14 ngày trước</div><div>Hôm nay</div></div></div><div class="graph"><small>CHỈ SỐ CHI TIẾT</small>${[34,36,38].map(i=>metric(r[i],r[i+1])).join('')}</div></div>`
 }
 const quiet=matchMedia('(prefers-reduced-motion: reduce)')
-let v79Domain='',b33Domain='b33.com'
+let v79Domain=''
 function readDomain(input){
  const s=input.trim()
  if(!s||/[\s\\]/.test(s)||(/^[a-z]+:\/\//i.test(s)&&!/^https?:\/\//i.test(s)))return ''
@@ -213,9 +212,15 @@ function readDomain(input){
 }
 function formatDomain(host){return host.replaceAll('.',' • ')}
 const endings=['com','vip','uk','us','net','io']
+const alphabet='abcdefghijklmnopqrstuvwxyz0123456789'
+function gateKey(x){return x.n.split(' - ')[0].toLowerCase().replace(/[^a-z0-9]/g,'')}
+function sampleDomain(x){
+ const extra=alphabet[randomInt(0,alphabet.length-1)]
+ return gateKey(x)+extra+'.'+endings[randomInt(0,endings.length-1)]
+}
 function resultHeading(x){
- const main=x.n==='V79'||x.n==='B33'
- const host=x.n==='V79'?v79Domain:x.n==='B33'?b33Domain:'b33.'+endings[Math.floor(Math.random()*endings.length)]
+ const main=x.n==='V79'
+ const host=main?v79Domain:sampleDomain(x)
  const label=main?'Gợi ý c@ng tổng:':'Tên miền minh họa'
  return '<div class="head suggestion"><small>'+label+'</small> <h2>'+esc(formatDomain(host))+'</h2></div>'
 }
@@ -226,10 +231,9 @@ function findGates(input){
  const host=readDomain(q)
  if(!host)return []
  const labels=host.split('.').slice(0,-1)
- if(labels.some(label=>label.includes('b33')))return [b33]
- if(host===b33Domain)return [b33]
  if(host===v79Domain)return db.items.filter(x=>x.n==='V79')
- const candidates=db.items.filter(x=>labels.some(label=>label.includes(x.n.toLowerCase())))
+ if(labels.some(label=>label.includes('b33')))return [b33]
+ const candidates=db.items.filter(x=>labels.some(label=>label.includes(gateKey(x))))
  const longest=Math.max(0,...candidates.map(x=>x.n.length))
  return candidates.filter(x=>x.n.length===longest)
 }
@@ -240,10 +244,6 @@ function initEntry(){
   e.preventDefault()
   const host=readDomain(input.value)
   if(!host){error.textContent='Vui lòng nhập tên miền hợp lệ, ví dụ 79v.site.';input.focus();return}
-  const bInput=$('b33-input')
-  const second=readDomain(bInput.value||'b33.com')
-  if(!second||second===host){error.textContent='Nhập tên miền B33 hợp lệ và khác V79.';bInput.focus();return}
-  b33Domain=second
   v79Domain=host
   input.value=''
   error.textContent=''
