@@ -189,13 +189,31 @@ function radarDot(point){
 }
 const line=(path,ink)=>`<svg viewBox="0 0 300 108" preserveAspectRatio="none"><defs><linearGradient id="${ink}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M0 30H300M0 58H300M0 86H300" stroke="#122339"/><path d="${path} L292 100 L8 100 Z" fill="url(#${ink})"/><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`
 const radar=p=>`<svg viewBox="0 0 200 168" style="color:var(--tone)"><g fill="none" stroke="#1b3043" stroke-width=".7">${[1,.75,.5,.25].map(k=>'<polygon transform="translate(100 84) scale('+k+')" points="0,-62 59,-19 36,50 -36,50 -59,-19"/>').join('')}<path d="M100 22V84L159 65M136 134L100 84L64 134M100 84L41 65"/></g><polygon points="${p}" stroke="currentColor" fill="currentColor" fill-opacity=".16"/>${p.split(' ').map(radarDot).join('')}<g fill="#aecce8" text-anchor="middle" font-size="8.5"><text x="100" y="12">An toàn</text><text x="172" y="59">Tỉ lệ thắng</text><text x="143" y="148">Bảo mật</text><text x="52" y="148">Thanh khoản</text><text x="27" y="59">Tốc độ</text></g></svg>`
-function popup(x){
-const [raw,p,l]=records[data.indexOf(x)]
+const demoRanges={V79:[98,99],B33:[60,70],E39:[65,75]}
+function checkSnapshot(x){
+ const source=records[data.indexOf(x)],limits=demoRanges[x.n]
+ if(!limits)return source
+ const raw=source[0].slice(),points=source[1].split(' ')
+ const safety=randomInt(...limits),win=x.n==='V79'?parseFloat(raw[12]):randomInt(50,60)
+ for(const i of [10,14,23])raw[i]=safety+'%'
+ for(const i of [12,16])raw[i]=win+'%'
+ for(const [i,n] of [safety,win].entries()){
+  const angle=i*2*Math.PI/5,dist=62*n/100
+  points[i]=(100+Math.sin(angle)*dist)+','+(84-Math.cos(angle)*dist)
+ }
+ raw[17]='DỮ LIỆU MÔ PHỎNG'
+ raw[18]='Điểm an toàn và tỉ lệ thắng chỉ dùng để minh họa.'
+ raw[19]='Các chỉ số không xác nhận độ an toàn hay khả năng trả thưởng thực tế.'
+ raw[20]=''
+ return [raw,points.join(' '),source[2]]
+}
+function popup(x,snapshot=checkSnapshot(x)){
+const [raw,p,l]=snapshot
 const r=raw.map(s=>String(s).replaceAll('%',''))
 const tile=(i,val)=>'<div class="tile"><small>'+r[i]+'</small>'+val+'</div>'
 const meter=i=>`<div class="tile score-tile" style="--ink:${scoreColor(r[i+1])}"><small>${r[i]}</small><strong>${r[i+1]}</strong>${bar(r[i+1])}</div>`
 const noteText=s=>esc(s).replace(/(\d+(?:\.\d+)?)%/g,(_,n)=>'<span style="color:'+scoreColor(n)+'">'+n+'</span>').replaceAll('%','')
-return `<div>${resultHeading(x)}<div class="tiles" style="grid-template-columns:1.2fr 1fr 1fr">${tile(3,r[4])}${tile(5,r[6])}${tile(7,'<span style="color:var(--tone)">'+r[8]+'</span>')}</div><div class="tiles scores">${meter(9)}${meter(11)}</div><div class="note"><b>${r[17]}</b>${raw.slice(18,21).map(s=>'<p>'+noteText(s).replace(/^([^:]+:)/,'<strong style="font-size:inherit">$1</strong>')+'</p>').join('')}</div></div>
+return `<div>${resultHeading(x)}<div class="tiles" style="grid-template-columns:1.2fr 1fr 1fr">${tile(3,r[4])}${tile(5,r[6])}${tile(7,'<span style="color:var(--tone)">'+r[8]+'</span>')}</div><div class="tiles scores">${meter(9)}${meter(11)}</div><div class="note"><b>${r[17]}</b>${raw.slice(18,21).filter(Boolean).map(s=>'<p>'+noteText(s).replace(/^([^:]+:)/,'<strong style="font-size:inherit">$1</strong>')+'</p>').join('')}</div></div>
 <div class="analysis"><div class="analysis-head"><small>BIỂU ĐỒ PHÂN TÍCH</small><b class="gate-name">${esc(x.n)}</b></div><div class="pair"><div class="graph"><div class="ring" style="--score:${parseFloat(r[23])}%;--ink:${scoreColor(r[23])}"><strong>${r[23]}</strong><small>TỔNG HỢP</small></div></div><div class="graph">${radar(p)}</div></div><div class="graph" style="color:var(--tone)"><small>${r[30]}</small>${line(l,'trend')}<div style="display:flex;justify-content:space-between;font-size:11px;color:#89a7c2"><div>14 ngày trước</div><div>Hôm nay</div></div></div><div class="graph"><small>CHỈ SỐ CHI TIẾT</small>${[34,36,38].map(i=>metric(r[i],r[i+1])).join('')}</div></div>`
 }
 const quiet=matchMedia('(prefers-reduced-motion: reduce)')
@@ -261,7 +279,7 @@ function stopScan(){
 }
 async function show(x){
  const id=++checkRun,modal=$('modal'),out=$('out')
- const r=x?records[data.indexOf(x)][0]:null
+ const snapshot=x?checkSnapshot(x):null,r=snapshot?.[0]
  modal.classList.add('checking')
  modal.style.setProperty('--tone','#30ccff')
  out.className='scanning'
@@ -284,7 +302,7 @@ async function show(x){
   }
   modal.classList.remove('checking')
   modal.style.setProperty('--tone',scoreColor(r[10]))
-  out.innerHTML=popup(x)
+  out.innerHTML=popup(x,snapshot)
   out.className='ready'
   modal.scrollTop=0
  }catch(e){if(e.name!=='AbortError')throw e}
@@ -300,12 +318,15 @@ function feedRow(){
  recentNames.length=Math.min(recentNames.length,6,feedNames.length-1)
  const ms=randomInt(30,3000)
  const quality=Number((100-90*(ms-30)/2970).toFixed(1))
- const score=randomInt(1,80)
+ const score=demoRanges[name]?randomInt(...demoRanges[name]):randomInt(1,80)
  return `<p style="--ink:${scoreColor(score)}"><em title="${esc(name)}">${esc(name)}</em><span class="ms">${ms}ms</span><span class="uptime" style="color:${scoreColor(quality)}">${quality.toFixed(1)}</span><span class="point">${score}</span></p>`
 }
 // Small bounded steps avoid sudden jumps and wrap-around at the limits.
-function nextComparison(previous,isV79){
- const unit=isV79?10:1,lo=isV79?990:30,hi=isV79?1000:70
+function comparisonRange(name){
+ return name==='V79'?[980,999]:(demoRanges[name]||[30,70])
+}
+function nextComparison(previous,name){
+ const isV79=name==='V79',unit=isV79?10:1,[lo,hi]=comparisonRange(name)
  const current=Math.round(previous*unit)
  const step=isV79||Math.random()<0.85?1:2
  const direction=current<=lo?1:current>=hi?-1:Math.random()<0.5?-1:1
@@ -377,14 +398,14 @@ function animateMonitor(){
   }
   bars.forEach((b,i)=>{
    const previous=Number(b.lastElementChild.textContent)
-   setMetric(b,nextComparison(previous,i===0))
+   setMetric(b,nextComparison(previous,b.firstElementChild.textContent))
   })
  }
  setInterval(update,2000)
 }
 function monitor(){
 const feed=Array.from({length:6},feedRow).join('')
-$('mon').innerHTML='<time id="clock"></time><small>GIÁM SÁT TRỰC TIẾP</small><small class="sim">MÔ PHỎNG</small><div class="graph" style="color:inherit"><b id="stability">99.3</b><small>ĐỘ ỔN ĐỊNH HỆ THỐNG</small>'+line(trace(samples),'system')+'</div><div class="pair"><div class="graph"><small>SO SÁNH ĐIỂM AN TOÀN</small>'+['V79','E39','8QBET','BM88','JW88'].map((n,i)=>metric(n,i?randomInt(30,70):99)).join('')+'</div><div class="graph"><small>DỮ LIỆU C@NG</small><div class="feed"><div id="gate-feed">'+feed+'</div></div></div></div>'
+$('mon').innerHTML='<time id="clock"></time><small>GIÁM SÁT TRỰC TIẾP</small><small class="sim">MÔ PHỎNG</small><div class="graph" style="color:inherit"><b id="stability">99.3</b><small>ĐỘ ỔN ĐỊNH HỆ THỐNG</small>'+line(trace(samples),'system')+'</div><div class="pair"><div class="graph"><small>SO SÁNH ĐIỂM AN TOÀN</small>'+['V79','E39','8QBET','BM88','JW88'].map((n,i)=>metric(n,i?randomInt(...comparisonRange(n)):99)).join('')+'</div><div class="graph"><small>DỮ LIỆU C@NG</small><div class="feed"><div id="gate-feed">'+feed+'</div></div></div></div>'
 function tick(){$('clock').textContent=new Date().toTimeString().slice(0,8)}tick();setInterval(tick,1000)
 startFeed()
 animateMonitor()
