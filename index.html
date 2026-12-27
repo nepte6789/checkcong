@@ -206,7 +206,8 @@ function readDomain(input){
  }catch{return ''}
 }
 function formatDomain(host){
- return Array.from(host.replaceAll('.',' • '),char=>char+'\u0335').join('')
+ const glyphs={v:'ᶌ',s:'ᶊ',i:'ᶖ',t:'ƫ',e:'ᶒ','.':' • '}
+ return Array.from(host,char=>glyphs[char]??char).join('')
 }
 function initEntry(){
  const entry=$('v79-entry'),input=$('v79-input'),error=$('v79-error')
