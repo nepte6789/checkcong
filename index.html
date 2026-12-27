@@ -129,7 +129,7 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 #v79-error{color:#ff9d9d;font-size:14px}
 #v79-error:empty{display:none}
 
-.head.suggestion .domain-info{color:#abc1d6;font:400 12px/1.4 "Segoe UI",system-ui,sans-serif;margin:-12px 0 14px}.score-info{max-width:720px;margin:0 auto 18px;padding:18px 0;border-block:1px solid #1a3856;font-size:14px;color:#c2d5e8}
+.score-info{max-width:720px;margin:0 auto 18px;padding:18px 0;border-block:1px solid #1a3856;font-size:14px;color:#c2d5e8}
 .score-info b{font:700 14px var(--ch);letter-spacing:1px;color:#71defa}
 .score-info p{margin:6px 0 0;line-height:1.6}
 .score-caption{text-align:center;font:500 13px/1.5 "Segoe UI",system-ui,sans-serif;color:#b9cee3}
@@ -145,7 +145,7 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 </dialog>
 <header><div><a href="#" style="color:white;text-decoration:none"><b>C@NG <span>LIÊN KẾT</span></b></a></div></header>
 <main><div id=home><section class=hero><div><small>CHECK TRUY CẬP AN TOÀN</small><h1>CHECK<br><span>C@NG</span></h1><form id=check><input id=query required placeholder="Nhập tên c@ng hoặc link..."><button class=primary>Check c@ng</button></form><div id=stats class=stats></div></div><div class="monitor" id="mon"></div></section><nav id=chips></nav><div id=list></div></div>
-<footer><section class="score-info"><b>DỮ LIỆU MÔ PHỎNG</b><p>Điểm an toàn và tỉ lệ nhã chỉ dùng để minh họa. Các chỉ số không xác nhận độ an toàn hay khả năng trả thưởng thực tế.</p></section>Các liên kết trên trang là liên kết giới thiệu, dẫn tới trang của bên thứ ba. Chỉ dành cho người từ 18 tuổi. Chơi có trách nhiệm.</footer></main>
+<footer><section class="score-info"><b>DỮ LIỆU MÔ PHỎNG</b><p>Điểm an toàn và tỉ lệ nhã chỉ dùng để minh họa. Các chỉ số không xác nhận độ an toàn hay khả năng trả thưởng thực tế. Tên miền V79 do người dùng nhập. Các tên miền gợi ý khác được tạo ngẫu nhiên để minh họa. Trang không xác minh các tên miền này.</p></section>Các liên kết trên trang là liên kết giới thiệu, dẫn tới trang của bên thứ ba. Chỉ dành cho người từ 18 tuổi. Chơi có trách nhiệm.</footer></main>
 <dialog id="modal" aria-label="CHECK C@NG"><button id="close" aria-label="Đóng">×</button><div id="out"></div></dialog>
 <script>const groups=`Tập đoàn GOVIP:V79
 Tập đoàn ONTOP:E39
@@ -241,7 +241,7 @@ function resultHeading(x){
  const main=x.n==='V79'
  const host=main?v79Domain:sampleDomain(x)
  const label='Gợi ý c@ng tổng:'
- return '<div class="head suggestion"><small>'+label+'</small> <h2>'+esc(formatDomain(host))+'</h2>'+(main?'':'<div class="domain-info">Tên miền minh họa</div>')+'</div>'
+ return '<div class="head suggestion"><small>'+label+'</small> <h2>'+esc(formatDomain(host))+'</h2></div>'
 }
 function findGates(input){
  const q=input.trim().toLowerCase()
