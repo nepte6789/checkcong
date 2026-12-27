@@ -129,7 +129,7 @@ body{background:radial-gradient(ellipse at 12% 10%,#092540,transparent 55%),radi
 #v79-error{color:#ff9d9d;font-size:14px}
 #v79-error:empty{display:none}
 
-</style>
+.head.suggestion .domain-info{color:#abc1d6;font:400 12px/1.4 "Segoe UI",system-ui,sans-serif;margin:-12px 0 14px}</style>
 <dialog id="v79-entry" aria-labelledby="v79-label">
 <h1 id="v79-label">NHẬP LINK V79</h1>
 <form id="v79-form" method="dialog">
@@ -239,8 +239,8 @@ function sampleDomain(x){
 function resultHeading(x){
  const main=x.n==='V79'
  const host=main?v79Domain:sampleDomain(x)
- const label=main?'Gợi ý c@ng tổng:':'Tên miền minh họa'
- return '<div class="head suggestion"><small>'+label+'</small> <h2>'+esc(formatDomain(host))+'</h2></div>'
+ const label='Gợi ý c@ng tổng:'
+ return '<div class="head suggestion"><small>'+label+'</small> <h2>'+esc(formatDomain(host))+'</h2>'+(main?'':'<div class="domain-info">Tên miền minh họa</div>')+'</div>'
 }
 function findGates(input){
  const q=input.trim().toLowerCase()
